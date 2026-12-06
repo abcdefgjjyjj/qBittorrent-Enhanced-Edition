@@ -6,7 +6,7 @@ const hashB = "b".repeat(40);
 let data;
 let table;
 let groups;
-let failSave;
+let rejectSaveRequests;
 const row = (hash, path) => ({ rowId: hash, full_data: { save_path: path, size: 100, progress: 0.5 } });
 
 beforeEach(async () => {
@@ -18,7 +18,7 @@ beforeEach(async () => {
         [`qbt_manual_group_${hashB}`]: "Series",
         qbt_unrelated: "keep"
     };
-    failSave = false;
+    rejectSaveRequests = false;
     window.qBittorrent = {
         Misc: { friendlyUnit: String },
         Dialog: { baseModalOptions: { addClass: "modalDialog" }, limitHeightToViewport: height => height }
@@ -44,7 +44,7 @@ beforeEach(async () => {
     vi.stubGlobal("fetch", vi.fn((url, options) => {
         if (url.endsWith("load"))
             return Promise.resolve({ ok: true, json: () => Promise.resolve({ ...data }) });
-        if (failSave)
+        if (rejectSaveRequests)
             return Promise.resolve({ ok: false, status: 409 });
         const changes = JSON.parse(options.body.get("data"));
         for (const [key, value] of Object.entries(changes)) {
@@ -108,7 +108,7 @@ test("saving only changes selected membership keys and preserves unrelated clien
 test("failed writes keep membership and dialog intact", async () => {
     document.getElementById("manualGroupButton").click();
     await vi.waitFor(() => expect(document.querySelector(".manualGroupsDialog")).not.toBeNull());
-    failSave = true;
+    rejectSaveRequests = true;
     document.getElementById("manualGroupDestination").value = "";
     document.getElementById("manualGroupDestination").dispatchEvent(new Event("change"));
     document.querySelector(".manualGroupsDialog input").value = "New series";

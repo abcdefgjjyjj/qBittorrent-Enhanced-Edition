@@ -35,7 +35,7 @@ An unsuccessful write leaves local membership unchanged. Visible clients
 refresh group data every ten seconds. Concurrent edits of different torrents do
 not overwrite each other; concurrent edits of the same torrent use last-write
 wins. Expansion is local to the page, not shared. Removed torrent keys are not
-automatically pruned, so readding the same torrent restores membership. The
+automatically pruned, so re-adding the same torrent restores membership. The
 existing clientdata size limit applies.
 
 The form uses the shared MochaUI modal with its standard title bar, close control,
