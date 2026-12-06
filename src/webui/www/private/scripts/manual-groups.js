@@ -257,7 +257,7 @@ window.qBittorrent.ManualGroups = (() => {
             fields.hidden = existingSelect.value !== "";
             resizeDialog();
         };
-        existingSelect.addEventListener("change", updateFields);
+        existingSelect.addEventListener("change", (_event) => updateFields());
         updateFields();
         const hint = document.createElement("p");
         hint.textContent = "QBT_TR(Dissolving a group moves its torrents and subgroups up one level.)QBT_TR[CONTEXT=ManualGroups]";

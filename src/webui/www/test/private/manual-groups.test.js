@@ -14,7 +14,10 @@ beforeEach(async () => {
     document.body.innerHTML = '<button id="preferencesButton"></button><div id="table"></div>';
     document.documentElement.lang = "en";
     data = {
-        [`qbt_manual_group_${hashA}`]: "Series", [`qbt_manual_group_${hashB}`]: "Series", qbt_unrelated: "keep" };
+        [`qbt_manual_group_${hashA}`]: "Series",
+        [`qbt_manual_group_${hashB}`]: "Series",
+        qbt_unrelated: "keep"
+    };
     failSave = false;
     window.qBittorrent = {
         Misc: { friendlyUnit: String },
@@ -259,7 +262,8 @@ test("uses the shared modal, contains keyboard shortcuts and closes without savi
     await vi.waitFor(() => expect(document.querySelector(".manualGroupsDialog")).not.toBeNull());
     expect(document.getElementById("manualGroupsPage").classList.contains("manualGroupsWindow")).toBe(true);
     const shortcut = vi.fn();
-    document.body.addEventListener("keydown", shortcut);
+    const controller = new AbortController();
+    document.body.addEventListener("keydown", (event) => shortcut(event), { signal: controller.signal });
     try {
         const select = document.getElementById("manualGroupDestination");
         select.dispatchEvent(new KeyboardEvent("keydown", { key: "Delete", bubbles: true }));
@@ -269,6 +273,6 @@ test("uses the shared modal, contains keyboard shortcuts and closes without savi
         expect(fetch.mock.calls.filter(([url]) => url.endsWith("store"))).toHaveLength(0);
     }
     finally {
-        document.body.removeEventListener("keydown", shortcut);
+        controller.abort();
     }
 });

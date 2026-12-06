@@ -9,8 +9,7 @@ beforeEach(async () => {
     vi.resetModules();
     document.body.innerHTML = '<button id="preferencesButton"></button><input id="torrentsFilterInput"><input id="torrentsFilterRegexBox" type="checkbox"><div id="table"><table><tbody></tbody></table></div>';
     window.qBittorrent = {
-        LocalPreferences: { LocalPreferences: class {} },
-        Misc: { friendlyUnit: String }
+        LocalPreferences: { LocalPreferences: class {} }
     };
     for (const key of ["selectedStatus", "selectedCategory", "selectedTag", "selectedTracker"])
         vi.stubGlobal(key, "");
@@ -23,6 +22,7 @@ beforeEach(async () => {
         })
     })));
     vi.spyOn(window, "setInterval").mockImplementation(() => 1);
+    await import("../../private/scripts/misc.js");
     await import("../../private/scripts/manual-groups.js");
     await import("../../private/scripts/dynamicTable.js");
     table = new window.qBittorrent.DynamicTable.TorrentsTable();
@@ -58,6 +58,13 @@ test("select all includes collapsed descendants exactly once in grouped visual o
     expect(header().classList.contains("selected")).toBe(true);
     expect(header().querySelector(".manualGroupSelectionCount").textContent).toBe("3/3");
     expect(table.onSelectedRowChanged).toHaveBeenCalled();
+});
+
+test("filtered rows support clipboard lookup by hash for collapsed selections", () => {
+    select(groupId(["Series"]));
+    const rows = table.getFilteredAndSortedRows();
+    const selectedNames = table.selectedRowsIds().map(hash => rows[hash].full_data.name);
+    expect(selectedNames).toEqual(["1", "3", "4"]);
 });
 
 test("shift crosses collapsed groups in both directions and keeps its anchor", () => {

@@ -1917,10 +1917,8 @@ window.qBittorrent.DynamicTable ??= (() => {
             }
 
             for (const row of this.rows.values()) {
-                if (this.applyFilter(row, selectedStatus, selectedCategory, selectedTag, selectedTracker, filterTerms)) {
+                if (this.applyFilter(row, selectedStatus, selectedCategory, selectedTag, selectedTracker, filterTerms))
                     filteredRows.push(row);
-                    filteredRows[row.rowId] = row;
-                }
             }
 
             filteredRows.sort(this.rowComparator());
@@ -1928,6 +1926,10 @@ window.qBittorrent.DynamicTable ??= (() => {
             this.groupDisplayRows = layout.display;
             this.groupRowDepths = layout.depths;
             this.groupSelectionRanges = layout.ranges;
+            // The clipboard actions look up filtered torrents by hash.
+            for (const row of layout.selectable)
+                layout.selectable[row.rowId] = row;
+
             return layout.selectable;
         }
 
@@ -2558,7 +2560,7 @@ window.qBittorrent.DynamicTable ??= (() => {
             const checkbox = document.createElement("input");
             checkbox.type = "checkbox";
             checkbox.id = this.headerCheckboxId;
-            checkbox.addEventListener("click", this.headerCheckboxClickHandler);
+            checkbox.addEventListener("click", (event) => this.headerCheckboxClickHandler(event));
             checkboxTH.appendChild(checkbox);
 
             this.updateHeaderCheckbox();

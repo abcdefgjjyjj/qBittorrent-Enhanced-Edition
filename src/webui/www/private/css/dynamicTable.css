@@ -200,7 +200,6 @@ div:has(> div.dynamicTableDiv):not(.invisible) {
     }
 }
 
-
 .manualGroupHeader {
     background: var(--color-background-default);
     font-weight: bold;
@@ -236,7 +235,6 @@ div:has(> div.dynamicTableDiv):not(.invisible) {
     margin-top: 16px;
 }
 
-
 .manualGroupControls {
     display: flex;
     max-width: 100%;
@@ -267,7 +265,6 @@ div:has(> div.dynamicTableDiv):not(.invisible) {
 .manualGroupPartialSelection {
     box-shadow: inset 3px 0 currentcolor;
 }
-
 
 #manualGroupButton {
     align-items: center;
